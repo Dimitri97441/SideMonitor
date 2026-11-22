@@ -37,7 +37,7 @@ Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name Sid
 $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SideMonitor'
 New-Item -Path $k -Force | Out-Null
 Set-ItemProperty $k -Name DisplayName -Value 'SideMonitor'
-Set-ItemProperty $k -Name DisplayVersion -Value '1.0.0'
+Set-ItemProperty $k -Name DisplayVersion -Value '1.1.0'
 Set-ItemProperty $k -Name Publisher -Value 'SideMonitor'
 Set-ItemProperty $k -Name DisplayIcon -Value $exe
 Set-ItemProperty $k -Name InstallLocation -Value $dir

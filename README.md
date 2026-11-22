@@ -20,6 +20,8 @@ Elle a été créée comme alternative sûre aux outils qui chargent le pilote v
 ## Fonctionnement
 
 - Ancrée au bord gauche ou droit de l'écran ; elle **réserve son espace**, les fenêtres agrandies ne passent pas dessous.
+- **Fond transparent** par défaut : seuls le texte et les jauges s'affichent sur le fond d'écran,
+  avec une ombre douce pour rester lisibles. L'opacité du fond se règle de 0 à 100 % (clic droit → Opacité du fond).
 - Passe automatiquement derrière les applications en plein écran (jeux).
 - **Clic droit** sur la barre ou sur l'icône de notification : côté, largeur, opacité, premier plan,
   réservation de l'espace, surveillance de la carte graphique, démarrage avec Windows, quitter.

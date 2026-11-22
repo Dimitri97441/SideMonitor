@@ -18,6 +18,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using WF = System.Windows.Forms;
@@ -33,7 +34,7 @@ namespace SideMonitor
         public bool Reserve = true;
         public bool Gpu = true;
         public double Width = 250;
-        public double Opacity = 0.88;
+        public double Opacity = 0; // 0 = fond transparent
 
         public static readonly string Dir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SideMonitor");
@@ -66,7 +67,7 @@ namespace SideMonitor
             }
             catch { }
             if (s.Width < 160 || s.Width > 500) s.Width = 250;
-            if (s.Opacity < 0.3 || s.Opacity > 1) s.Opacity = 0.88;
+            if (s.Opacity < 0 || s.Opacity > 1) s.Opacity = 0;
             return s;
         }
 
@@ -381,6 +382,7 @@ namespace SideMonitor
         readonly List<WF.ToolStripMenuItem> miOpac = new List<WF.ToolStripMenuItem>();
 
         // Interface
+        StackPanel rootPanel;
         TextBlock tTime, tDate, tUptime;
         Row rCpu, rFreq, rRam, rCommit, rGpuLoad, rGpuTemp, rGpuMem, rGpuClock, rGpuPower, rBatt;
         TextBlock tGpuName;
@@ -420,6 +422,7 @@ namespace SideMonitor
             TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
             ApplyBackground();
             BuildUi();
+            ApplyBackground();
             BuildTray();
 
             SourceInitialized += OnSourceInitialized;
@@ -435,7 +438,14 @@ namespace SideMonitor
 
         void ApplyBackground()
         {
-            Background = new SolidColorBrush(Color.FromArgb((byte)(S.Opacity * 255), 0x10, 0x13, 0x18));
+            // Alpha minimum de 1 : invisible à l'œil, mais la barre reste cliquable (clic droit, molette).
+            byte alpha = (byte)Math.Max(1, Math.Round(S.Opacity * 255));
+            Background = new SolidColorBrush(Color.FromArgb(alpha, 0x10, 0x13, 0x18));
+            // Sur fond transparent, une ombre douce garde le texte lisible quel que soit le fond d'écran.
+            if (rootPanel != null)
+                rootPanel.Effect = S.Opacity < 0.5
+                    ? new DropShadowEffect { Color = Colors.Black, ShadowDepth = 0, BlurRadius = 6, Opacity = 0.95 }
+                    : null;
         }
 
         // ---------------------------------------------------------- Construction de l'interface
@@ -476,7 +486,7 @@ namespace SideMonitor
 
         void BuildUi()
         {
-            var root = new StackPanel { Margin = new Thickness(16, 10, 16, 16) };
+            var root = rootPanel = new StackPanel { Margin = new Thickness(16, 10, 16, 16) };
 
             // Horloge
             tTime = T("--:--", 38, Theme.Text, FontWeights.Light);
@@ -590,10 +600,11 @@ namespace SideMonitor
                 mi.Tag = val; width.DropDownItems.Add(mi); miWidths.Add(mi);
             }
             var opac = new WF.ToolStripMenuItem("Opacité du fond");
-            foreach (var o in new[] { 0.6, 0.75, 0.88, 1.0 })
+            foreach (var o in new[] { 0.0, 0.25, 0.5, 0.75, 0.88, 1.0 })
             {
                 double val = o;
-                var mi = Item(((int)(o * 100)) + " %", (s, e) => { S.Opacity = val; ApplyBackground(); Changed(false); });
+                string text = o == 0 ? "Transparent" : ((int)Math.Round(o * 100)) + " %";
+                var mi = Item(text, (s, e) => { S.Opacity = val; ApplyBackground(); Changed(false); });
                 mi.Tag = val; opac.DropDownItems.Add(mi); miOpac.Add(mi);
             }
             miStartup = Item("Démarrer avec Windows", (s, e) => { SetStartup(!GetStartup()); RefreshMenu(); });
