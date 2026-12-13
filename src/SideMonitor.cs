@@ -297,7 +297,7 @@ namespace SideMonitor
                 var w = win;
                 if (w == null) return;
                 w.Sample();
-                Util = w.Util; Temp = w.Temp; Clock = w.Clock;
+                Util = w.Util; Temp = w.Temp; Clock = w.Clock; Power = w.Power;
                 if (w.MemUsed >= 0) MemUsed = w.MemUsed;
                 Has = true;
             }
@@ -649,6 +649,17 @@ namespace SideMonitor
             menu.Items.Add(new WF.ToolStripSeparator());
             menu.Items.Add(miTop); menu.Items.Add(miReserve); menu.Items.Add(miGpu); menu.Items.Add(miStartup);
             menu.Items.Add(new WF.ToolStripSeparator());
+            menu.Items.Add(Item("Diagnostic carte graphique", (s, e) =>
+            {
+                try
+                {
+                    string f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                        "SideMonitor-diagnostic.txt");
+                    File.WriteAllText(f, WinGpu.Diagnose(), System.Text.Encoding.UTF8);
+                    Process.Start("notepad.exe", "\"" + f + "\"");
+                }
+                catch (Exception ex) { App.Log(ex); }
+            }));
             menu.Items.Add(Item("Quitter", (s, e) => Exit()));
             menu.Opening += (s, e) => RefreshMenu();
 

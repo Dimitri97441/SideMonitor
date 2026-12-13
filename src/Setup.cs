@@ -14,7 +14,7 @@ namespace SideMonitorSetup
 {
     static class Program
     {
-        internal const string Version = "1.2.0";
+        internal const string Version = "1.2.1";
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         const string UninstKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SideMonitor";
 
