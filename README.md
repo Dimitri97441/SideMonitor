@@ -12,7 +12,7 @@ Elle a été créée comme alternative sûre aux outils qui chargent le pilote v
 | Horloge | Heure, date, durée depuis le dernier démarrage (rappel au-delà de 7 jours) |
 | Processeur | Charge totale, fréquence réelle, charge de chaque cœur |
 | Mémoire | Mémoire vive et mémoire virtuelle |
-| Carte graphique (NVIDIA) | Charge, température, mémoire vidéo, fréquence, consommation |
+| Carte graphique (NVIDIA, AMD, Intel) | Charge, température, mémoire vidéo, fréquence ; consommation (NVIDIA seulement) |
 | Batterie | Niveau de charge, secteur / batterie |
 | Disques | Espace libre, vitesse de lecture / écriture |
 | Réseau | Débit descendant / montant, adresse IP |
@@ -34,7 +34,8 @@ Elle a été créée comme alternative sûre aux outils qui chargent le pilote v
 - Mémoire : `GlobalMemoryStatusEx`.
 - Disques : `DriveInfo` et compteurs WMI `Win32_PerfFormattedData_PerfDisk_LogicalDisk`.
 - Réseau : `System.Net.NetworkInformation`.
-- Carte graphique : `nvidia-smi`, fourni avec le pilote NVIDIA.
+- Carte graphique NVIDIA : `nvidia-smi`, fourni avec le pilote NVIDIA.
+- Autres cartes (AMD Radeon, Intel) : interfaces de Windows, comme le Gestionnaire des tâches (DXGI, compteurs « GPU Engine » et « GPU Adapter Memory », D3DKMT pour la température et la fréquence). Pilote graphique récent (WDDM 2.4, Windows 10 1803 ou plus) nécessaire pour la température.
 
 La température du processeur n'est volontairement **pas** affichée : Windows ne l'expose qu'à travers
 un pilote noyau, exactement ce que ce projet évite.

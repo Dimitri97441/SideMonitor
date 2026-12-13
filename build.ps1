@@ -54,7 +54,7 @@ $refs = @("$fw\WPF\PresentationFramework.dll", "$fw\WPF\PresentationCore.dll", "
           "$fw\System.Xaml.dll", "$fw\System.Windows.Forms.dll", "$fw\System.Drawing.dll",
           "$fw\System.Management.dll", "$fw\System.Core.dll") | ForEach-Object { "/r:$_" }
 & "$fw\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 `
-    "/win32icon:$icoPath" "/out:$out\SideMonitor.exe" @refs (Join-Path $root 'src\SideMonitor.cs')
+    "/win32icon:$icoPath" "/out:$out\SideMonitor.exe" @refs (Join-Path $root 'src\SideMonitor.cs') (Join-Path $root 'src\WinGpu.cs')
 if ($LASTEXITCODE -ne 0) { throw "Échec de la compilation" }
 "Compilé : $out\SideMonitor.exe"
 

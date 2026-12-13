@@ -14,7 +14,7 @@ namespace SideMonitorSetup
 {
     static class Program
     {
-        const string Version = "1.1.0";
+        internal const string Version = "1.2.0";
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
         const string UninstKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\SideMonitor";
 
@@ -147,7 +147,7 @@ namespace SideMonitorSetup
             BackColor = Color.White;
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
 
-            var title = new Label { Text = "SideMonitor 1.1.0", Font = new Font("Segoe UI Semibold", 15f),
+            var title = new Label { Text = "SideMonitor " + Program.Version, Font = new Font("Segoe UI Semibold", 15f),
                 Location = new Point(24, 20), AutoSize = true };
             var desc = new Label { Location = new Point(26, 62), Size = new Size(390, 80),
                 Text = "Une barre transparente sur le bord droit de l'écran : processeur, mémoire, carte graphique, "

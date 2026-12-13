@@ -236,13 +236,17 @@ namespace SideMonitor
         }
     }
 
-    // ------------------------------------------------------------------ Carte graphique NVIDIA (via nvidia-smi, sans pilote)
+    // ------------------------------------------------------------------ Carte graphique
+    // NVIDIA : nvidia-smi (donne aussi la consommation). Autres cartes (AMD, Intel) : interfaces de Windows (WinGpu).
     class GpuMonitor
     {
         Process p;
+        WinGpu win;
+        System.Threading.Timer winTimer;
+        int winBusy;
         public volatile bool Has;
         public string Name = "";
-        public double Util, Temp, MemUsed, MemTotal, Clock, Power = -1;
+        public double Util = -1, Temp = -1, MemUsed, MemTotal, Clock = -1, Power = -1;
 
         public static string Exe
         {
@@ -255,7 +259,10 @@ namespace SideMonitor
 
         public void Start()
         {
-            if (p != null || Exe == null) return;
+            if (p != null || win != null) return;
+            // SIDEMONITOR_GPU=windows force la lecture par Windows, même avec une carte NVIDIA.
+            if (Exe == null || string.Equals(Environment.GetEnvironmentVariable("SIDEMONITOR_GPU"), "windows",
+                    StringComparison.OrdinalIgnoreCase)) { StartWindows(); return; }
             try
             {
                 var psi = new ProcessStartInfo(Exe,
@@ -271,12 +278,38 @@ namespace SideMonitor
                 try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch { }
                 p.BeginOutputReadLine(); p.BeginErrorReadLine();
             }
-            catch { p = null; }
+            catch { p = null; StartWindows(); }
+        }
+
+        void StartWindows()
+        {
+            win = WinGpu.Open(0);
+            if (win == null) return;
+            Name = win.Name; MemTotal = win.MemTotal; Power = -1;
+            winTimer = new System.Threading.Timer(WinTick, null, 0, 2000);
+        }
+
+        void WinTick(object _)
+        {
+            if (Interlocked.Exchange(ref winBusy, 1) == 1) return;
+            try
+            {
+                var w = win;
+                if (w == null) return;
+                w.Sample();
+                Util = w.Util; Temp = w.Temp; Clock = w.Clock;
+                if (w.MemUsed >= 0) MemUsed = w.MemUsed;
+                Has = true;
+            }
+            catch { }
+            finally { Interlocked.Exchange(ref winBusy, 0); }
         }
 
         public void Stop()
         {
             Has = false;
+            if (winTimer != null) { winTimer.Dispose(); winTimer = null; }
+            if (win != null) { win.Close(); win = null; }
             if (p == null) return;
             try { if (!p.HasExited) p.Kill(); } catch { }
             try { p.Dispose(); } catch { }
@@ -631,7 +664,7 @@ namespace SideMonitor
             miShow.Text = IsVisible ? "Masquer la barre" : "Afficher la barre";
             miRight.Checked = S.RightSide; miLeft.Checked = !S.RightSide;
             miTop.Checked = S.Topmost; miReserve.Checked = S.Reserve;
-            miGpu.Checked = S.Gpu; miGpu.Enabled = GpuMonitor.Exe != null;
+            miGpu.Checked = S.Gpu; miGpu.Enabled = true;
             miStartup.Checked = GetStartup();
             foreach (var mi in miWidths) mi.Checked = Math.Abs((double)mi.Tag - S.Width) < 1;
             foreach (var mi in miOpac) mi.Checked = Math.Abs((double)mi.Tag - S.Opacity) < 0.01;
@@ -857,8 +890,9 @@ namespace SideMonitor
         {
             if (!S.Gpu || !gpu.Has) { pGpu.Visibility = Visibility.Collapsed; return; }
             pGpu.Visibility = Visibility.Visible;
-            tGpuName.Text = gpu.Name.Replace("NVIDIA ", "");
+            tGpuName.Text = gpu.Name.Replace("NVIDIA ", "").Replace("AMD ", "").Replace("(TM)", "").Replace("(R)", "");
             if (gpu.Util >= 0) { rGpuLoad.V.Text = Pct(gpu.Util); rGpuLoad.B.Set(gpu.Util); }
+            rGpuTemp.Root.Visibility = gpu.Temp >= 0 ? Visibility.Visible : Visibility.Collapsed;
             if (gpu.Temp >= 0)
             {
                 rGpuTemp.V.Text = gpu.Temp.ToString("0", FR) + " °C";
