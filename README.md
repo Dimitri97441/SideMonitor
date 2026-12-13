@@ -39,12 +39,22 @@ Elle a été créée comme alternative sûre aux outils qui chargent le pilote v
 La température du processeur n'est volontairement **pas** affichée : Windows ne l'expose qu'à travers
 un pilote noyau, exactement ce que ce projet évite.
 
-## Compiler et installer
+## Installer
+
+Le plus simple : téléchargez **`SideMonitor-Setup.exe`** depuis la page
+[Releases](https://github.com/Dimitri97441/SideMonitor/releases/latest), lancez-le et cliquez sur **Installer**.
+
+Le programme n'est pas signé numériquement : Windows SmartScreen peut afficher « Windows a protégé votre
+ordinateur ». Cliquez alors sur **Informations complémentaires**, puis **Exécuter quand même**.
+
+Installation silencieuse : `SideMonitor-Setup.exe /S`.
+
+## Compiler et installer depuis le code
 
 Aucun SDK n'est nécessaire : le compilateur C# fourni avec Windows (.NET Framework 4.x) suffit.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build.ps1     # crée bin\SideMonitor.exe
+powershell -ExecutionPolicy Bypass -File .\build.ps1     # crée bin\SideMonitor.exe et bin\SideMonitor-Setup.exe
 powershell -ExecutionPolicy Bypass -File .\install.ps1   # installe pour l'utilisateur courant
 ```
 

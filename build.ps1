@@ -57,3 +57,12 @@ $refs = @("$fw\WPF\PresentationFramework.dll", "$fw\WPF\PresentationCore.dll", "
     "/win32icon:$icoPath" "/out:$out\SideMonitor.exe" @refs (Join-Path $root 'src\SideMonitor.cs')
 if ($LASTEXITCODE -ne 0) { throw "Échec de la compilation" }
 "Compilé : $out\SideMonitor.exe"
+
+# --- Installateur autonome (contient SideMonitor.exe)
+& "$fw\csc.exe" /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 `
+    "/win32icon:$icoPath" "/out:$out\SideMonitor-Setup.exe" `
+    "/resource:$out\SideMonitor.exe,SideMonitor.exe" `
+    "/r:$fw\System.Windows.Forms.dll" "/r:$fw\System.Drawing.dll" "/r:$fw\System.Core.dll" "/r:$fw\Microsoft.CSharp.dll" `
+    (Join-Path $root 'src\Setup.cs')
+if ($LASTEXITCODE -ne 0) { throw "Échec de la compilation de l'installateur" }
+"Compilé : $out\SideMonitor-Setup.exe"
